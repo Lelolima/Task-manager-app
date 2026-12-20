@@ -44,7 +44,10 @@ def test_invalid_index_does_not_change(idx, capsys):
 
 def test_corrupted_file_does_not_crash(tmp_tasks_file):
     tmp_tasks_file.write_text("{not json")
-    assert tm.load_tasks() == []
+    with pytest.raises(tm.TaskStorageError):
+        tm.load_tasks()
+    assert tm.main() == 1
+    assert tmp_tasks_file.read_text() == "{not json"
 
 
 def test_main_non_numeric_index_does_not_crash(monkeypatch, capsys):
@@ -59,3 +62,38 @@ def test_main_rejects_empty_description(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
     tm.main()
     assert tm.load_tasks() == []
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    ['{"description": "a"}', '["a"]', '[{"description": "a", "completed": 1}]',
+     '[{"description": " ", "completed": false}]'],
+)
+def test_invalid_schema_blocks_replacement(tmp_tasks_file, invalid):
+    tmp_tasks_file.write_text(invalid, encoding="utf-8")
+    tasks = []
+    with pytest.raises(tm.TaskStorageError):
+        tm.add_task(tasks, "nova")
+    assert tmp_tasks_file.read_text(encoding="utf-8") == invalid
+    assert tasks == []
+
+
+def test_atomic_failure_preserves_saved_and_in_memory_tasks(tmp_tasks_file, monkeypatch):
+    tasks = [{"description": "a", "completed": False}]
+    tm.save_tasks(tasks)
+
+    def fail_replace(*_):
+        raise OSError("simulated replace failure")
+
+    monkeypatch.setattr(tm.os, "replace", fail_replace)
+    with pytest.raises(tm.TaskStorageError):
+        tm.mark_completed(tasks, 1)
+    assert tm.load_tasks() == tasks == [{"description": "a", "completed": False}]
+    assert list(tmp_tasks_file.parent.iterdir()) == [tmp_tasks_file]
+
+
+def test_unicode_round_trip(tmp_tasks_file):
+    tasks = []
+    tm.add_task(tasks, "  Revisão técnica  ")
+    assert tm.load_tasks() == [{"description": "Revisão técnica", "completed": False}]
+    assert "Revisão" in tmp_tasks_file.read_text(encoding="utf-8")

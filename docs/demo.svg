@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">Task Manager: demonstração ilustrativa da CLI</title>
+  <desc id="desc">Dados fictícios. Criar Revisar relatório, listar a tarefa e marcar como concluída.</desc>
+  <style>
+    .marker { animation: highlight 9s steps(1, end) infinite; }
+    @keyframes highlight { 0% { transform: translateY(0); } 33% { transform: translateY(64px); } 66% { transform: translateY(128px); } }
+    @media (prefers-reduced-motion: reduce) { .marker { animation: none; } }
+  </style>
+  <rect width="960" height="400" rx="24" fill="#0d1726"/>
+  <rect x="24" y="24" width="912" height="352" rx="18" fill="#101e30" stroke="#30455e"/>
+  <circle cx="52" cy="54" r="6" fill="#ff8d85"/><circle cx="74" cy="54" r="6" fill="#ffd080"/><circle cx="96" cy="54" r="6" fill="#63e6a7"/>
+  <text x="120" y="60" fill="#c1d3e4" font-size="16" font-family="monospace">python task_manager.py</text>
+  <text x="56" y="115" fill="#f1f6ff" font-size="27" font-weight="700" font-family="sans-serif">Da nova tarefa à conclusão</text>
+  <rect class="marker" x="45" y="140" width="868" height="53" rx="10" fill="#183746"/>
+  <g fill="#f1f6ff" font-size="21" font-family="monospace">
+    <text x="58" y="174">1  Add Task → Revisar relatório</text>
+    <text x="58" y="238">2  View Tasks → 1. Revisar relatório - Not Done</text>
+    <text x="58" y="302">3  Mark Task as Completed → 1</text>
+  </g>
+  <text x="56" y="351" fill="#72ebc0" font-size="17" font-family="sans-serif">DEMONSTRAÇÃO · DADOS FICTÍCIOS · EXECUÇÃO REAL NO TERMINAL</text>
+</svg>
